@@ -5,20 +5,33 @@
 
 ## [Unreleased]
 
-### Fixed
-
-- 前端设计器（vue）：`document` prop 变更现在会重新加载画布（此前只有
-  `xml` 有 watch，动态切换 designer 文档必须手工调用 handle.loadDocument）
-- 前端设计器（core）：`documentToXML` 对空 `key` 前置抛出清晰错误
-  （此前生成 `process id=""` 的坏 XML，bpmn-js 导入时报莫名的
-  rootElement required）
-
 ### 文档
 
 - 属性面板扩展契约补文档：v5 面板只渲染经 `@bpmn-io/properties-panel`
   官方工厂（TextFieldEntry/SelectEntry 等）构建的条目；第三方 provider
   获取 modeling 须经 DI 注入，读取 `propertiesPanel._modeling` 私有属性
   在 v5 下恒为 undefined（会静默丢失分组）
+
+## [0.2.2]
+
+### Fixed
+
+- 前端设计器（react）：**vite 构建未把 `react/jsx-runtime` 列入 external**，
+  React 18 的 JSX 自动运行时被打进 dist——宿主升级 React 19 后（内部对象
+  `__SECRET_INTERNALS_*` 已改名 `__CLIENT_INTERNALS_*`），模块初始化即抛
+  `Cannot read properties of undefined (reading 'ReactCurrentDispatcher')`，
+  dev/prod 全模式必现。现改为外置、跟随宿主 jsx-runtime，与宿主 React
+  版本天然一致
+- 前端设计器（vue）：`document` prop 变更现在会重新加载画布（此前只有
+  `xml` 有 watch，动态切换 designer 文档必须手工调用 handle.loadDocument）
+- 前端设计器（core）：`documentToXML` 对空 `key` 前置抛出清晰错误
+  （此前生成 `process id=""` 的坏 XML，bpmn-js 导入时报莫名的
+  rootElement required）
+
+### Changed
+
+- 三个前端包随本节修复一并从 0.2.1 升版 0.2.2（vue/core 为 0.2.1 后
+  已入仓未发布的修复补发版）
 
 ## [0.2.1]
 
