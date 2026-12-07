@@ -113,10 +113,15 @@ export function documentToXML(doc: DesignerDocument): string {
   parts.push('  </process>');
   parts.push('  <bpmndi:BPMNDiagram id="BPMNDiagram_1">');
   parts.push('    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="' + esc(doc.key) + '">');
+  const widthOf = (type?: string) =>
+    type === 'userTask' || type === 'callActivity' ? 100 : type === 'startEvent' || type === 'endEvent' ? 36 : 50;
+  const heightOf = (type?: string) =>
+    type === 'userTask' || type === 'callActivity' ? 80 : type === 'startEvent' || type === 'endEvent' ? 36 : 50;
+  const types = new Map(doc.nodes.map((n) => [n.id, n.type] as const));
   for (const n of nodes) {
     const p = layout.nodes[n.id] ?? { x: 160, y: 160 };
-    const w = n.type === 'userTask' || n.type === 'callActivity' ? 100 : n.type === 'startEvent' || n.type === 'endEvent' ? 36 : 50;
-    const h = n.type === 'userTask' || n.type === 'callActivity' ? 80 : n.type === 'startEvent' || n.type === 'endEvent' ? 36 : 50;
+    const w = widthOf(n.type);
+    const h = heightOf(n.type);
     parts.push(
       `      <bpmndi:BPMNShape id="${esc(n.id)}_di" bpmnElement="${esc(n.id)}">`,
       `        <dc:Bounds x="${p.x}" y="${p.y}" width="${w}" height="${h}"/>`,
@@ -127,10 +132,12 @@ export function documentToXML(doc: DesignerDocument): string {
     const a = layout.nodes[e.source];
     const b = layout.nodes[e.target];
     if (!a || !b) continue;
+    // 出边起点必须 dock 在源节点右边界：硬编码 x+50 对 100 宽的 userTask 是
+    // 中心点，DI 线会从方块内部穿出、压在节点标签上（2026-12-07 实录）。
     parts.push(
       `      <bpmndi:BPMNEdge id="${esc(e.id)}_di" bpmnElement="${esc(e.id)}">`,
-      `        <di:waypoint x="${a.x + 50}" y="${a.y + 40}"/>`,
-      `        <di:waypoint x="${b.x}" y="${b.y + 40}"/>`,
+      `        <di:waypoint x="${a.x + widthOf(types.get(e.source))}" y="${a.y + heightOf(types.get(e.source)) / 2}"/>`,
+      `        <di:waypoint x="${b.x}" y="${b.y + heightOf(types.get(e.target)) / 2}"/>`,
       '      </bpmndi:BPMNEdge>',
     );
   }

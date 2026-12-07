@@ -7,6 +7,12 @@
 
 ### Fixed
 
+- 前端设计器（core）：DI 航点出边起点 dock 在源节点**右边界**（按类型宽度），
+  此前硬编码 x+50 对 100 宽的 userTask 是中心点——树编辑后的文档在画布上
+  连线从方块内部穿出、压在节点标签上（2026-12-07 实录；附回归测试）
+
+### Fixed
+
 - 前端设计器（react）：exports 暴露 `./style.css`——lib 构建把 bpmn-js/
   properties-panel 样式抽到 dist/style.css（502kB）但包没导出子路径，宿主
   无法引入，属性面板裸 HTML 渲染（2026-12-07 实录）
