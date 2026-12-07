@@ -5,6 +5,12 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- 前端设计器（react）：exports 暴露 `./style.css`——lib 构建把 bpmn-js/
+  properties-panel 样式抽到 dist/style.css（502kB）但包没导出子路径，宿主
+  无法引入，属性面板裸 HTML 渲染（2026-12-07 实录）
+
 ### 文档
 
 - 属性面板扩展契约补文档：v5 面板只渲染经 `@bpmn-io/properties-panel`

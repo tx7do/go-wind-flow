@@ -47,21 +47,40 @@ jobs:
         if: env.NPM_TOKEN != ''
         run: npm test -w @go-wind/flow-designer-core
 
-      # core 必须先发：vue/react 依赖它。
+      # core 必须先发：vue/react 依赖它。版本未变的包跳过（npm 对重复版本
+      # 会 404/判红；0.2.3 实测 react-only 发版时 core/vue 被连带判红）。
       - name: Publish core
         if: env.NPM_TOKEN != ''
-        run: npm publish -w @go-wind/flow-designer-core --access public
+        run: |
+          V=$(node -p "require('./core/package.json').version")
+          if npm view @go-wind/flow-designer-core@$V version >/dev/null 2>&1; then
+            echo "::notice::@go-wind/flow-designer-core@$V already published, skipping"
+          else
+            npm publish -w @go-wind/flow-designer-core --access public
+          fi
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
       - name: Publish vue
         if: env.NPM_TOKEN != ''
-        run: npm publish -w @go-wind/flow-designer-vue --access public
+        run: |
+          V=$(node -p "require('./vue/package.json').version")
+          if npm view @go-wind/flow-designer-vue@$V version >/dev/null 2>&1; then
+            echo "::notice::@go-wind/flow-designer-vue@$V already published, skipping"
+          else
+            npm publish -w @go-wind/flow-designer-vue --access public
+          fi
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
       - name: Publish react
         if: env.NPM_TOKEN != ''
-        run: npm publish -w @go-wind/flow-designer-react --access public
+        run: |
+          V=$(node -p "require('./react/package.json').version")
+          if npm view @go-wind/flow-designer-react@$V version >/dev/null 2>&1; then
+            echo "::notice::@go-wind/flow-designer-react@$V already published, skipping"
+          else
+            npm publish -w @go-wind/flow-designer-react --access public
+          fi
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
