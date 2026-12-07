@@ -122,9 +122,12 @@ export function documentToXML(doc: DesignerDocument): string {
     const p = layout.nodes[n.id] ?? { x: 160, y: 160 };
     const w = widthOf(n.type);
     const h = heightOf(n.type);
+    // 行内中心对齐：行高按最高的常规形状（userTask 80），矮形状（事件 36）
+    // 垂直居中——顶边对齐会让圆与连线的 y 轴错位 22px（2026-12-07 实录）。
+    const y = p.y + (80 - h) / 2;
     parts.push(
       `      <bpmndi:BPMNShape id="${esc(n.id)}_di" bpmnElement="${esc(n.id)}">`,
-      `        <dc:Bounds x="${p.x}" y="${p.y}" width="${w}" height="${h}"/>`,
+      `        <dc:Bounds x="${p.x}" y="${y}" width="${w}" height="${h}"/>`,
       '      </bpmndi:BPMNShape>',
     );
   }
@@ -134,10 +137,11 @@ export function documentToXML(doc: DesignerDocument): string {
     if (!a || !b) continue;
     // 出边起点必须 dock 在源节点右边界：硬编码 x+50 对 100 宽的 userTask 是
     // 中心点，DI 线会从方块内部穿出、压在节点标签上（2026-12-07 实录）。
+    // y 取行中心（对齐后所有形状中心同一 y，连线水平）。
     parts.push(
       `      <bpmndi:BPMNEdge id="${esc(e.id)}_di" bpmnElement="${esc(e.id)}">`,
-      `        <di:waypoint x="${a.x + widthOf(types.get(e.source))}" y="${a.y + heightOf(types.get(e.source)) / 2}"/>`,
-      `        <di:waypoint x="${b.x}" y="${b.y + heightOf(types.get(e.target)) / 2}"/>`,
+      `        <di:waypoint x="${a.x + widthOf(types.get(e.source))}" y="${a.y + 40}"/>`,
+      `        <di:waypoint x="${b.x}" y="${b.y + 40}"/>`,
       '      </bpmndi:BPMNEdge>',
     );
   }
