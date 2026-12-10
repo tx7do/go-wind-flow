@@ -11,6 +11,8 @@
 [![BPMN](https://img.shields.io/badge/BPMN-2.0%20Compatible-4B8BBE)](./docs/bpmn_compat.md)
 [![Scripts](https://img.shields.io/badge/go--scripts-9%20Engines-2E7D32)](https://github.com/tx7do/go-scripts)
 [![Tests](https://img.shields.io/badge/Tests-Passing-brightgreen)](./engine_test.go)
+[![Last Commit](https://img.shields.io/github/last-commit/tx7do/go-wind-flow?style=flat-square)](https://github.com/tx7do/go-wind-flow/commits/main)
+[![PRs Welcome](https://img.shields.io/badge/PRs-Welcome-brightgreen?style=flat-square)](https://makeapullrequest.com)
 
 [English](./README.en-US.md) | **中文** | [日本語](./README.ja-JP.md)
 
