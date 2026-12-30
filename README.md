@@ -1,10 +1,10 @@
 <div align="center">
 
-<img src="docs/brand/flow-tile.svg" width="120" alt="GoWind Flow｜川流" />
+<img src="docs/brand/flow-tile.svg" width="120" alt="GoWind Flow" />
 
-# GoWind Flow｜川流
+# GoWind Flow
 
-**go-wind 家族的轻量流程引擎：持久化 Token 状态机 · BPMN 2.0 兼容 · 零核心依赖**
+**The lightweight workflow engine of the GoWind family: persisted token state machine · BPMN 2.0 compatible · zero-dependency core**
 
 [![License](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 [![Go Version](https://img.shields.io/badge/Go-1.25+-00ADD8?logo=go)](https://go.dev/)
@@ -14,69 +14,83 @@
 [![Last Commit](https://img.shields.io/github/last-commit/tx7do/go-wind-flow?style=flat-square)](https://github.com/tx7do/go-wind-flow/commits/main)
 [![PRs Welcome](https://img.shields.io/badge/PRs-Welcome-brightgreen?style=flat-square)](https://makeapullrequest.com)
 
-[English](./README.en-US.md) | **中文** | [日本語](./README.ja-JP.md)
+**English** | [中文](./README.zh-CN.md) | [日本語](./README.ja-JP.md)
 
 </div>
 
 ---
 
-`go-wind-flow` 是 [go-wind](https://github.com/tx7do/go-wind) 生态的工作流底座，从
-[go-wind-oa](https://github.com/tx7do/go-wind-oa) / go-wind-im 的审批流引擎提取、泛化而来，
-并与 [go-scripts](https://github.com/tx7do/go-scripts) 深度配合——**引擎管流转，脚本管"流转之外的所有逻辑"**。
+`go-wind-flow` is the workflow foundation of the [go-wind](https://github.com/tx7do/go-wind)
+ecosystem, extracted and generalized from the approval-flow engines of
+[go-wind-oa](https://github.com/tx7do/go-wind-oa) / go-wind-im, and built to work hand in hand
+with [go-scripts](https://github.com/tx7do/go-scripts) — **the engine owns the routing; scripts
+own everything beyond the routing**.
 
-对标 Java 世界 Flowable / Camunda / Activiti 的常用子集，为 OA、ERP、CRM、低代码平台的
-Go 私有部署市场提供审批流 / 业务流底座。
+It covers the commonly used subset of Flowable / Camunda / Activiti, providing an
+approval / business-process foundation for Go private-deployment products (OA, ERP, CRM,
+low-code platforms).
 
-## 项目亮点
+## Highlights
 
-- **BPMN 2.0 兼容，无缝吸引 BPMN 用户**：`format/bpmn` 双向导入导出 BPMN XML，存量 BPMN 文件直接部署，
-  导出结果可被 bpmn-js / Camunda Modeler 打开编辑；节点类型、网关语义、条件表达式风格与 BPMN 互认
-  （支持矩阵见 [docs/bpmn_compat.md](./docs/bpmn_compat.md)）
-- **存量流程零改写迁移**：`format/windjson` 直接兼容 go-wind-oa / go-wind-im 的 node_config JSON
-  （v2 图格式 + 旧版节点数组），引擎按内容自动嗅探格式（迁移指南见 [docs/oa_im_migration.md](./docs/oa_im_migration.md)）
-- **持久化驱动的 Token 状态机**：每次流转落库、崩溃可恢复，不做内存态执行；定义不可变 + 版本锁定，
-  在途实例不受重部署影响
-- **零核心依赖，积木式 SPI**：`flow` 包不 import 任何第三方库——存储、表达式、脚本、身份、格式全部
-  SPI 接口，按需装配（契约见 [docs/architecture_design.md](./docs/architecture_design.md)）
-- **脚本引擎任意插拔**：`contrib/goscripts` 一套依赖接入 go-scripts 的 JS / Lua / Python / CEL / Expr 等
-  9 种引擎（纯 Go、零 CGO）；生产求值可换 `contrib/exprlang`（与 go-wind-oa/im 现网行为一致）
-- **企业语义内建**：多租户、会签（ALL）/ 或签（ANY）、委托代办、转办、加签、
-  退回指定节点、超时打点、定时器节点（ISO8601 时长）、变量作用域（令牌级局部
-  变量，并行分支隔离）、子流程 fail-closed 传播、全链路历史审计
-- **fail-closed 安全观**：条件求值失败不误走分支、办理人解析失败不建任务、脚本沙箱白名单出口，
-  所有不确定态一律拒绝而非放行
+- **BPMN 2.0 compatible**: import and export BPMN XML via `format/bpmn` — deploy existing BPMN
+  files as-is, and exported definitions open directly in bpmn-js / Camunda Modeler. Node types,
+  gateway semantics and condition style all align with BPMN
+  (see [docs/bpmn_compat.md](./docs/bpmn_compat.md))
+- **Zero-rewrite migration of existing processes**: `format/windjson` reads the node_config JSON
+  of go-wind-oa / go-wind-im (v2 graph format plus the legacy node array); the engine
+  auto-detects the format by content (see [docs/oa_im_migration.md](./docs/oa_im_migration.md))
+- **Persisted token state machine**: every transition is written to the store — crash-safe by
+  design, no in-memory execution; definitions are immutable and versioned, in-flight instances
+  are pinned to their deployed version
+- **Zero-dependency core, brick-style SPIs**: the `flow` package imports no third-party library —
+  storage, expressions, scripts, identity and formats are all SPIs wired in as needed
+  (see [docs/architecture_design.md](./docs/architecture_design.md))
+- **Pluggable script engines**: `contrib/goscripts` connects to 9 go-scripts engines
+  (JS / Lua / Python / CEL / Expr / Go / WASM…), pure Go with zero CGO; `contrib/exprlang`
+  provides the same evaluator behavior as go-wind-oa / go-wind-im in production
+- **Enterprise semantics built in**: multi-tenancy, counter-signing (ALL) / any-signing (ANY),
+  delegation, task forwarding, add-signing (dynamic approvers), return-to-node,
+  due-time tracking, timer nodes (ISO8601 durations), variable scoping
+  (token-local variables, per-branch isolation), fail-closed subprocess
+  propagation, full history audit trail
+- **Fail-closed by default**: a failed condition evaluation never takes a branch, an unresolved
+  assignee never creates a task, script sandboxes expose only whitelisted APIs — every
+  uncertain state is rejected, never waved through
 
-## 从这里开始
+## Where to start
 
-- **想直接上手**：读 [快速开始](#快速开始)，跑通 [examples/leave-approval.bpmn.xml](./examples/leave-approval.bpmn.xml) 请假审批全链路。
-- **想系统理解引擎**：读 [文档索引](./docs/README.md)——按你的角色（引擎采用者 / 宿主集成者 /
-  从 OA·IM 迁移者 / 贡献者）标好了阅读路径，参考层每篇是一个主题的唯一权威说明。
-- **想知道"能不能导入我的 BPMN"**：直接看 [BPMN 支持矩阵](./docs/bpmn_compat.md#2-支持矩阵m0)。
+- **Just want to try it**: jump to [Quick start](#quick-start) and run the leave-approval
+  example end to end ([examples/leave-approval.bpmn.xml](./examples/leave-approval.bpmn.xml)).
+- **Want the full picture**: read the [docs index](./docs/README.md) — reading paths per role
+  (adopter / host integrator / migrator / contributor), with one authoritative reference doc
+  per topic.
+- **"Can I import my BPMN?"**: check the
+  [BPMN support matrix](./docs/bpmn_compat.md#2-支持矩阵m0).
 
-## 代码仓库
+## Repositories
 
-| 平台 | 地址 |
-|------|------|
+| Platform | URL |
+|----------|-----|
 | GitHub | <https://github.com/tx7do/go-wind-flow> |
-| Gitee | 同步中 |
-| AtomGit | 同步中 |
+| Gitee | syncing |
+| AtomGit | syncing |
 
-## 快速开始
+## Quick start
 
-### 环境要求
+### Requirements
 
-| 工具 | 版本 |
-|------|------|
-| Go | 1.25+（核心 / 嵌入式；`api` 子模块 1.26+） |
-| （可选）go-scripts | 本地同级目录或 GitHub 拉取，启用脚本任务 / CEL·Expr 求值时需要 |
+| Tool | Version |
+|------|---------|
+| Go | 1.25+ (core / embedded; `api` submodule 1.26+) |
+| (optional) go-scripts | sibling checkout or fetched from GitHub — needed for script tasks / CEL·Expr evaluation |
 
-### 安装
+### Install
 
 ```bash
 go get github.com/tx7do/go-wind-flow
 ```
 
-### 三步跑通请假审批
+### Leave approval in three steps
 
 ```go
 package main
@@ -93,15 +107,15 @@ import (
 func main() {
 	ctx := context.Background()
 	eng := flow.New(
-		flow.WithStore(memory.New()),        // 生产换 ent 实现
-		flow.WithImporters(bpmn.Importer{}), // BPMN XML 导入
+		flow.WithStore(memory.New()),        // swap for an ent-backed store in production
+		flow.WithImporters(bpmn.Importer{}), // BPMN XML importer
 	)
 
-	// 1. 部署（不可变，自动版本化）
+	// 1. Deploy (immutable, auto-versioned)
 	bpmnData, _ := os.ReadFile("examples/leave-approval.bpmn.xml")
 	_, _ = eng.Deploy(ctx, flow.DeployRequest{TenantID: "t1", Key: "leave", Data: bpmnData})
 
-	// 2. 启动实例（同步推进到首个阻塞点）
+	// 2. Start an instance (advances synchronously to the first blocking point)
 	inst, tasks, _ := eng.Start(ctx, flow.StartRequest{
 		TenantID:  "t1",
 		Key:       "leave",
@@ -109,7 +123,7 @@ func main() {
 		Variables: flow.Vars{"days": 5},
 	})
 
-	// 3. 办结任务（会签/或签/驳回语义由定义驱动）
+	// 3. Complete tasks (ALL/ANY/reject semantics are driven by the definition)
 	_ = eng.CompleteTask(ctx, flow.CompleteTaskRequest{
 		TaskID: tasks[0], ActorID: "boss", Outcome: flow.OutcomeApprove,
 	})
@@ -117,142 +131,114 @@ func main() {
 }
 ```
 
-### 生产存储
+### Production storage
 
-引擎内置 `store/memory`（嵌入式 / 测试用）；生产存储用 ent 或 GORM 实现
-（独立子模块，按需引入，不污染主模块依赖）：
+The engine ships with `store/memory` (embedded / for tests). For production, use the
+ent or GORM store — separate submodules, pulled in only when needed:
 
 ```bash
-go get github.com/tx7do/go-wind-flow/store/ent    # ent（go-wind 家族惯例）
-go get github.com/tx7do/go-wind-flow/store/gorm   # GORM（MySQL/PostgreSQL/SQLite 多方言）
+go get github.com/tx7do/go-wind-flow/store/ent    # ent (GoWind family convention)
+go get github.com/tx7do/go-wind-flow/store/gorm   # GORM (MySQL/PostgreSQL/SQLite)
 ```
 
 ```go
-st := entstore.New(client) // 建表：client.Schema.Create(ctx) 或宿主版本化迁移
+st := entstore.New(client) // schema: client.Schema.Create(ctx) or your migrations
 eng := flow.New(flow.WithStore(st), flow.WithImporters(bpmn.Importer{}))
 
-// 引擎入口包事务（WithTx 模式，嵌套安全；gorm 实现同名同签名）
+// Wrap engine entry points in a transaction (WithTx pattern; the GORM store
+// exposes the same method with the same signature)
 _ = st.WithTx(ctx, func(ctx context.Context) error {
 	return eng.CompleteTask(ctx, req)
 })
 ```
 
-### Protobuf 服务契约
+### Protobuf service contract
 
-宿主以 gRPC 集成（embed 服务或对接独立流程中心）时引入 `api` 子模块——
-FlowDefinition / FlowInstance / FlowTask / FlowHistory 四服务，**纯 gRPC 契约，
-不含 HTTP 注解**（家族惯例：HTTP 路由由各宿主 BFF 层按前端需要定义），
-分页协议与 go-wind 家族一致（go-crud `PagingRequest`）：
+For gRPC integration (embedding the service or talking to a standalone flow
+center), pull in the `api` submodule — four services (FlowDefinition / FlowInstance /
+FlowTask / FlowHistory) as a **pure gRPC contract with no HTTP annotations**
+(family convention: HTTP routes are defined per-host in the BFF layer), and the
+same paging protocol as the GoWind family (go-crud `PagingRequest`):
 
 ```bash
 go get github.com/tx7do/go-wind-flow/api
 ```
 
-proto 同时发布在 BSR，非 Go 消费方（TS / Dart 等）与跨仓 proto 引用直接依赖：
+The protos are also published to the BSR — non-Go consumers (TS / Dart, …) and
+cross-repo proto imports can depend directly:
 
 ```bash
 buf dep buf.build/go-wind/go-wind-flow
 ```
 
-引擎领域结构保持纯 Go（领域模型 ≠ 传输 DTO）；kratos 服务封装在 M1 路线图上，
-契约先行——宿主可按 `flowv1` 生成的服务接口提前接线。重新生成与发布：
-`make proto` + `buf push --label <版本>`（对齐 git tag）。
+Engine domain structs stay plain Go (domain model ≠ transport DTO); the kratos
+service wrapper is on the M1 roadmap — contract first, hosts can wire against the
+generated `flowv1` service interfaces today. Regenerate & publish:
+`make proto` + `buf push --label <version>` (aligned with git tags).
 
-### 运行测试
+### Run the tests
 
 ```bash
-go test ./...        # 核心引擎 + 格式适配器（含 BPMN 导入导出回环测试）
-make tidy            # 三层 go.mod 依次 tidy（core / contrib/exprlang / contrib/goscripts）
+go test ./...        # engine + format adapters (incl. BPMN round-trip tests)
+make tidy            # tidy all three go.mod files (core / contrib/exprlang / contrib/goscripts)
 ```
 
-## 架构一览
+## Architecture at a glance
 
 ```
 ┌──────────────────────────────────────────────────────────────┐
-│  宿主应用（go-wind-oa / go-wind-im / go-wind-erp / CRM ...） │
+│  Host apps (go-wind-oa / go-wind-im / go-wind-erp / CRM ...) │
 └──────┬───────────────────────────────┬───────────────────────┘
-       │ 引擎 API                       │ SPI 实现（按需装配）
+       │ engine API                     │ SPI implementations (wire as needed)
 ┌──────▼───────────────────────────────▼───────────────────────┐
-│                     flow（核心，零依赖）                      │
+│                      flow (core, zero-dep)                   │
 │  Engine / Deploy·Start·CompleteTask·Withdraw                 │
-│  walker（Token 推进内核）    validate（部署校验）             │
-│  ── SPI ──────────────────────────────────────────────────   │
+│  walker (token-advance kernel)   validate (deploy checks)    │
+│  ── SPIs ──────────────────────────────────────────────────  │
 │  Store  ExpressionEvaluator  ScriptRunner  IdentityProvider  │
 │  Importer/Exporter  Listener  Clock/IDGen                    │
 └──────▲──────────▲──────────▲──────────▲──────────────────────┘
        │          │          │          │
- store/          contrib/   contrib/   format/
- memory·ent·gorm exprlang   goscripts  bpmn · windjson
- （嵌入式/生产）  (expr-lang) (9 种脚本) (BPMN XML · 存量 JSON)
+ store/           contrib/   contrib/   format/
+ memory·ent·gorm  exprlang   goscripts  bpmn · windjson
+ (embedded/prod)  (expr-lang) (9 engines) (BPMN XML · legacy JSON)
 ```
 
-## 与 go-scripts 的分工
+## Division of labor with go-scripts
 
-| 场景 | 用什么 | 说明 |
+| Scenario | Use | Notes |
 |---|---|---|
-| 网关条件、动态办理人 | `SimpleEvaluator`（内置）或 `contrib/exprlang` / go-scripts CEL·Expr | 确定性、无副作用、fail-closed |
-| 脚本任务、监听器逻辑 | `contrib/goscripts`（JS/Lua/Python/Go/WASM…） | 图灵完备，沙箱 + context 控时 |
-| 高安全场景 | go-scripts 的 WASM（wazero） | 强隔离 |
+| Gateway conditions, dynamic assignees | built-in `SimpleEvaluator`, or `contrib/exprlang` / go-scripts CEL·Expr | deterministic, side-effect free, fail-closed |
+| Script tasks, listener logic | `contrib/goscripts` (JS/Lua/Python/Go/WASM…) | Turing-complete, sandboxed, context-deadlined |
+| High-security scenarios | go-scripts WASM (wazero) | strong isolation |
 
-## 前端设计器
+## Where it sits in the GoWind family
 
-BPMN 画布 + 属性面板 + 垂直审批树，Vue3 / React 双适配器，已发布 npm：
-
-| 包 | 说明 |
-|---|---|
-| [@go-wind/flow-designer-core](https://www.npmjs.com/package/@go-wind/flow-designer-core) | 框架无关核心：bpmn-js 建模器 + 属性面板扩展 + designer-json-v1 序列化 |
-| [@go-wind/flow-designer-vue](https://www.npmjs.com/package/@go-wind/flow-designer-vue) | Vue 3 适配器：`<FlowDesigner>` / `<ApprovalTree>` |
-| [@go-wind/flow-designer-react](https://www.npmjs.com/package/@go-wind/flow-designer-react) | React 适配器：`<FlowDesigner>` / `<ApprovalTree>` |
-
-```bash
-npm i @go-wind/flow-designer-vue     # 或 -react / -core
-```
-
-```ts
-import { createDesigner } from '@go-wind/flow-designer-core';
-
-const designer = createDesigner({
-  canvas: '#canvas',
-  panel: '#panel',
-  theme: 'auto',       // light | dark | auto（跟随系统）
-  accent: '#00add8',   // 自定义主题色
-});
-await designer.loadXML(bpmnXml);
-const xml = await designer.getXML();       // → BFF → Deploy(format=bpmn-xml)
-```
-
-样式已随组件打包：宿主只需引入一次
-`import '@go-wind/flow-designer-vue/style.css'`（react 包同理），即包含
-bpmn-js 三份基础样式（`diagram-js.css` / `bpmn-js.css` / bpmn-font）与
-`properties-panel.css`。0.2.0 及更早版本需按各包 README 由宿主自行引入。
-
-## 在 go-wind 家族中的位置
-
-| 项目 | 关系 |
+| Project | Relationship |
 |------|------|
-| [go-wind](https://github.com/tx7do/go-wind) | 微服务内核：本引擎遵循其"积木盒"设计哲学（零隐藏魔法、SPI 组装） |
-| [go-wind-admin](https://github.com/tx7do/go-wind-admin) | 企业级中后台脚手架：流程引擎可为其提供审批流底座 |
-| [go-wind-oa](https://github.com/tx7do/go-wind-oa) / go-wind-im | 审批流引擎的原生宿主，迁移路径见 [docs/oa_im_migration.md](./docs/oa_im_migration.md) |
-| [go-scripts](https://github.com/tx7do/go-scripts) | 嵌入式脚本框架：本引擎的脚本任务与表达式求值实现方 |
+| [go-wind](https://github.com/tx7do/go-wind) | Microservice kernel: this engine follows its brick-box philosophy (zero hidden magic, SPI assembly) |
+| [go-wind-admin](https://github.com/tx7do/go-wind-admin) | Enterprise admin scaffold: this engine can serve as its approval-flow foundation |
+| [go-wind-oa](https://github.com/tx7do/go-wind-oa) / go-wind-im | Original hosts of the approval engine; migration guide in [docs/oa_im_migration.md](./docs/oa_im_migration.md) |
+| [go-scripts](https://github.com/tx7do/go-scripts) | Embedded scripting framework: implements script tasks and expression evaluation |
 
-## 文档
+## Docs
 
-全部文档入口：[docs/README.md](./docs/README.md)
+Entry point: [docs/README.md](./docs/README.md)
 
-| 文档 | 主题 |
+| Doc | Topic |
 |------|------|
-| [architecture_design.md](./docs/architecture_design.md) | 引擎架构：Token 状态机、事务边界、SPI 契约、fail-closed 语义表 |
-| [bpmn_compat.md](./docs/bpmn_compat.md) | BPMN 兼容：支持矩阵、办理人扩展约定、与 bpmn-js / Camunda 互通 |
-| [designer_contract.md](./docs/designer_contract.md) | 设计器契约：designer-json-v1 文档结构与设计器↔服务端交互协议 |
-| [oa_im_migration.md](./docs/oa_im_migration.md) | 迁移指南：双引擎对比、绞杀者路径、存量定义兼容、行为差异清单 |
-| [roadmap.md](./docs/roadmap.md) | 路线图：M0 核心骨架 → M1 生产化 → M2 BPMN 扩充（均已完成）→ M3 生态 → M4 独立部署 |
+| [architecture_design.md](./docs/architecture_design.md) | Engine architecture: token state machine, transaction boundaries, SPI contracts, fail-closed semantics |
+| [bpmn_compat.md](./docs/bpmn_compat.md) | BPMN compatibility: support matrix, assignee extension convention, bpmn-js / Camunda interop |
+| [designer_contract.md](./docs/designer_contract.md) | Designer contract: designer-json-v1 document shape and designer↔server interaction protocol |
+| [oa_im_migration.md](./docs/oa_im_migration.md) | Migration: engine comparison, strangler path, legacy definition compatibility, behavior diff list |
+| [roadmap.md](./docs/roadmap.md) | Roadmap: M0 core (current) → M1 production → M2 BPMN expansion → M3 ecosystem → M4 standalone |
 
-## 路线图
+## Roadmap
 
-**v0.2.0** 已发布，覆盖 **M0（核心骨架）+ M1（生产化）+ M2（BPMN 子集扩充）**：
-引擎内核与 SPI 全集、ent/gorm 生产 Store、gRPC 契约（BSR）与服务封装、
-BPMN 子集（边界事件/错误事件/多实例/嵌入子流程）、Vue3/React 双前端设计器与审批树。
-下一站 M3 生态（行业模板库、OPA 授权过滤），完整里程碑见 [docs/roadmap.md](./docs/roadmap.md)。
+Currently at **M0 (core skeleton)** — engine kernel, format adapters and the full SPI set are in
+place and covered by end-to-end tests. Next stop is M1 productionization (ent store, kratos
+service wrapper, go-wind-ui designer contract); see
+[docs/roadmap.md](./docs/roadmap.md) for all milestones.
 
 ## License
 
